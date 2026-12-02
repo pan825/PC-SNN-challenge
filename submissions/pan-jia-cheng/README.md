@@ -67,4 +67,4 @@ uv run --offline python judge.py submissions/pan-jia-cheng
 uv run --offline python submissions/pan-jia-cheng/tune_orin.py
 ```
 
-它會試所有找得到的編譯器（gcc、clang）、`-funroll-loops`、選用的 NEON 寫法（`PCSNN_RECIP`、`PCSNN_NEON_BITS`）、兩筆樣本交錯與否（`PCSNN_INTERLEAVE`）、綁核與否（`PCSNN_PIN`）和執行緒數（`PCSNN_MAX_THREADS`）。每一種都先過小測資比對並用 `judge.py` 的自由推論驗收；計時照 judge 的流程，每次執行前先用參考程式為上一次的結果計分（Orin 上那時 NumPy 的 BLAS 執行緒可能還在忙）。先每種跑 3 次，前 6 名再各跑 11 次，挑最快且合格的寫進 `build.conf`。預設只調倒著掃的版本；加 `--forward` 會連同逐步 eligibility 版（`PCSNN_BACKWARD=0`）一起比較。沒有 `build.conf` 時用預設值：gcc、交錯兩筆、不綁核、執行緒數 = CPU 數（上限 8）、倒著掃。`judge.py` 不會執行 `tune_orin.py`。
+它會試所有找得到的編譯器（gcc、clang）、`-funroll-loops`、選用的 NEON 寫法（`PCSNN_RECIP`、`PCSNN_NEON_BITS`）、兩筆樣本交錯與否（`PCSNN_INTERLEAVE`）、綁核與否（`PCSNN_PIN`）和執行緒數（`PCSNN_MAX_THREADS`）。每一種都先過小測資比對並用 `judge.py` 的自由推論驗收，當掉或超時的就略過；綁核與執行緒數在每次執行時切換，寫進 `build.conf` 時換成對應的編譯期預設值。計時照 judge 的流程，每次執行前先用參考程式為上一次的結果計分（Orin 上那時 NumPy 的 BLAS 執行緒可能還在忙）。先每種跑 3 次，前 6 名再各跑 11 次，挑最快且合格的寫進 `build.conf`；只在 aarch64 上寫，因為這些選項在別的機器上選到的是不同的程式碼（加 `--write` 才會在別的機器上寫）。預設只調倒著掃的版本；加 `--forward` 會連同逐步 eligibility 版（`PCSNN_BACKWARD=0`）一起比較。沒有 `build.conf` 時用預設值：gcc、交錯兩筆、不綁核、執行緒數 = CPU 數（上限 8）、倒著掃。`judge.py` 不會執行 `tune_orin.py`。
